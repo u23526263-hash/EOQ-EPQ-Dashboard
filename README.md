@@ -1,12 +1,12 @@
-# EOQ-EPQ-Dashboard
+# EOQ / EPQ Dashboard
 
-A free inventory planner for shops, factories and public organisations, made by University of Pretoria Industrial Engineering student. Work out how much to order, when to reorder and how much safety stock to hold, so you never run out of what matters, from shop stock to water-treatment chemicals.
+A free inventory planner for shops, factories and public organisations, made by a University of Pretoria Industrial Engineering student. Work out how much to order, when to reorder and how much safety stock to hold, so you never run out of what matters, from shop stock to water-treatment chemicals.
+
+**Live site:** [https://u23526263-hash.github.io/EOQ-EPQ-Dashboard/](https://u23526263-hash.github.io/EOQ-EPQ-Dashboard/)
 
 It is a static site: the maths runs in the browser, and a link can carry a whole scenario in the query string. Open `#how-to` for a plain-language guide. Try this includes an illustrative chlorine example for a water-treatment works. Those figures are not real municipal data.
 
 Made in Mzansi.
-
-Purchase cost \(pD\) is left out. It does not depend on the order quantity, so it does not change \(Q^*\).
 
 ## Workflow
 
@@ -20,83 +20,118 @@ The BPMN 2.0 file [`docs/eoq_dashboard_workflow.bpmn`](docs/eoq_dashboard_workfl
 
 | Symbol | Meaning |
 | --- | --- |
-| \(D\) | Annual demand |
-| \(K\) | Fixed ordering or setup cost per order |
-| \(h\) | Holding cost per unit per year |
-| \(P\) | Production rate per year (EPQ, with \(P > D\)) |
-| \(s\) | Shortage (backorder) cost per unit per year |
-| \(b\) | Maximum backorder |
-| \(Q\) | Order quantity |
-| \(t\) | Cycle time |
-| \(L\) | Lead time |
-| \(C(Q)\) | Total relevant cost per year |
+| $`D`$ | Annual demand |
+| $`K`$ | Fixed ordering or setup cost per order |
+| $`h`$ | Holding cost per unit per year |
+| $`P`$ | Production rate per year (EPQ, with $`P > D`$) |
+| $`s`$ | Shortage (backorder) cost per unit per year |
+| $`b`$ | Maximum backorder |
+| $`Q`$ | Order quantity |
+| $`t`$ | Cycle time |
+| $`L`$ | Lead time |
+| $`C(Q)`$ | Total relevant cost per year |
 
-Costs are rates. \(D\), \(h\), \(s\) and \(P\) have to share one time basis. The page treats that basis as a year. A monthly holding cost has to be multiplied by 12 before it is entered. Cycle time can also be read in days, using a 365-day or a 250-day year.
+Costs are rates. $`D`$, $`h`$, $`s`$ and $`P`$ have to share one time basis. The page treats that basis as a year. A monthly holding cost has to be multiplied by 12 before it is entered. Cycle time can also be read in days, using a 365-day or a 250-day year.
 
 The currency symbol is a label. Rand is the default. Dollars, euros and pounds are available, and the algebra does not change.
+
+Purchase cost $`pD`$ is left out. It does not depend on the order quantity, so it does not change $`Q^*`$.
 
 ## Models
 
 ### Basic EOQ
 
-\[
-C(Q) = \frac{KD}{Q} + \frac{Q}{2}h, \quad
-Q^* = \sqrt{\frac{2KD}{h}}, \quad
-C(Q^*) = \sqrt{2KDh}, \quad
+```math
+C(Q) = \frac{KD}{Q} + \frac{Q}{2}h
+```
+
+```math
+Q^* = \sqrt{\frac{2KD}{h}}
+```
+
+```math
+C(Q^*) = \sqrt{2KDh}
+```
+
+```math
 t^* = \frac{Q^*}{D}
-\]
+```
 
-Effective lead time is \(L_{\mathrm{eff}} = L \bmod t^*\). At \(Q^*\), annual ordering cost equals annual holding cost.
+Effective lead time is $`L_{\mathrm{eff}} = L \bmod t^*`$. At $`Q^*`$, annual ordering cost equals annual holding cost.
 
-Round check: \(D = 800\), \(K = 50\), \(h = 2\) gives \(Q^* = 200\), \(C(Q^*) = 400\), and each cost component is 200.
+Round check: $`D = 800`$, $`K = 50`$, $`h = 2`$ gives $`Q^* = 200`$, $`C(Q^*) = 400`$, and each cost component is 200.
 
 ### EOQ with finite capacity (EPQ)
 
-\[
-C(Q) = \frac{KD}{Q} + \frac{P-D}{2P}Qh, \quad
-Q^* = \sqrt{\frac{2KD}{h}}\sqrt{\frac{P}{P-D}}, \quad
-C(Q^*) = \sqrt{2KDh}\sqrt{\frac{P-D}{P}}
-\]
+```math
+C(Q) = \frac{KD}{Q} + \frac{P-D}{2P}Qh
+```
 
-Inventory builds at \(P - D\) during the production run and peaks at \(I_{\max} = Q^*(P-D)/P\). The page refuses \(P \le D\).
+```math
+Q^* = \sqrt{\frac{2KD}{h}}\sqrt{\frac{P}{P-D}}
+```
+
+```math
+C(Q^*) = \sqrt{2KDh}\sqrt{\frac{P-D}{P}}
+```
+
+Inventory builds at $`P - D`$ during the production run and peaks at $`I_{\max} = Q^*(P-D)/P`$. The page refuses $`P \le D`$.
 
 ### EOQ with backorders
 
-\[
+```math
 C(Q) = \frac{KD}{Q} + \frac{(Q-b)^2}{2Q}h + \frac{b^2}{2Q}s
-\]
+```
 
-\[
-Q^* = \sqrt{\frac{2KD}{h}}\sqrt{\frac{h+s}{s}}, \quad
-C(Q^*) = \sqrt{2KDh}\sqrt{\frac{s}{h+s}}, \quad
-b^* = Q^*\frac{h}{h+s}, \quad
+```math
+Q^* = \sqrt{\frac{2KD}{h}}\sqrt{\frac{h+s}{s}}
+```
+
+```math
+C(Q^*) = \sqrt{2KDh}\sqrt{\frac{s}{h+s}}
+```
+
+```math
+b^* = Q^*\frac{h}{h+s}
+```
+
+```math
 t_s = t^*\frac{h}{h+s}
-\]
+```
 
-The cost curve uses the best backorder for each \(Q\). Unlock \(b\) to hold a backorder fixed and see the penalty.
+The cost curve uses the best backorder for each $`Q`$. Unlock $`b`$ to hold a backorder fixed and see the penalty.
 
 ### Safety stock and reorder point
 
-\[
-\sigma = \sqrt{\sigma_D^2 + \sigma_L^2}, \quad
-SS = z\,\sigma\sqrt{L}, \quad
-\mathrm{RoP} = d\,L_{\mathrm{eff}} + SS
-\]
+```math
+\sigma = \sqrt{\sigma_D^2 + \sigma_L^2}
+```
 
-\(z\) is the standard normal quantile of the cycle service level (90% → 1.282, 95% → 1.645, 99% → 2.326), computed rather than looked up from a short table. \(d\), \(\sigma_D\), \(\sigma_L\) and \(L\) share one time unit. \(t^*\) still comes from the basic EOQ, and \(L_{\mathrm{eff}} = L \bmod t^*\). Switching the lead-time unit keeps the same duration and rescales \(\sigma\) with the square root of time, so the safety stock stays put.
+```math
+SS = z\,\sigma\sqrt{L}
+```
+
+```math
+\mathrm{RoP} = d\,L_{\mathrm{eff}} + SS
+```
+
+$`z`$ is the standard normal quantile of the cycle service level (90% → 1.282, 95% → 1.645, 99% → 2.326), computed rather than looked up from a short table. $`d`$, $`\sigma_D`$, $`\sigma_L`$ and $`L`$ share one time unit. $`t^*`$ still comes from the basic EOQ, and $`L_{\mathrm{eff}} = L \bmod t^*`$. Switching the lead-time unit keeps the same duration and rescales $`\sigma`$ with the square root of time, so the safety stock stays put.
 
 ### Compare
 
-The basic EOQ, EPQ and backorder cost curves are drawn on one pair of axes, with each \(Q^*\) marked. A table lists \(Q^*\), \(C(Q^*)\) and \(t^*\).
+The basic EOQ, EPQ and backorder cost curves are drawn on one pair of axes, with each $`Q^*`$ marked. A table lists $`Q^*`$, $`C(Q^*)`$ and $`t^*`$.
 
 ### Budget (several items)
 
-\[
-Q_j^* = \sqrt{\frac{2KD_j}{c_j(i+\lambda)}}, \quad
-\lambda = \frac{K}{2B^2}\left(\sum_j \sqrt{D_j c_j}\right)^2 - i
-\]
+```math
+Q_j^* = \sqrt{\frac{2KD_j}{c_j(i+\lambda)}}
+```
 
-\(\lambda = 0\) when that value is negative, which means the budget on average inventory value is not binding. \(K\) is the same for every item. With the default items (demand 1000 at unit cost 10, and demand 400 at unit cost 25), \(K = 50\), \(i = 0.20\) and \(B = 500\), the constraint binds at \(\lambda = 3.8\) and the lots are 50 and 20.
+```math
+\lambda = \frac{K}{2B^2}\left(\sum_j \sqrt{D_j c_j}\right)^2 - i
+```
+
+$`\lambda = 0`$ when that value is negative, which means the budget on average inventory value is not binding. $`K`$ is the same for every item. With the default items (demand 1000 at unit cost 10, and demand 400 at unit cost 25), $`K = 50`$, $`i = 0.20`$ and $`B = 500`$, the constraint binds at $`\lambda = 3.8`$ and the lots are 50 and 20.
 
 ## Assumptions
 
@@ -151,4 +186,8 @@ Import the repository and accept the Vite preset. Build command: `npm run build`
 
 ## Tests
 
-`npm test` runs Vitest against the closed forms. The round EOQ case, the EPQ and backorder factors, the normal quantiles, \(L \bmod t^*\), safety stock, and the Lagrange budget (including \(\lambda = 3.8\), \(Q = 50\) and \(Q = 20\)) are checked against hand calculation.
+`npm test` runs Vitest against the closed forms. The round EOQ case, the EPQ and backorder factors, the normal quantiles, $`L \bmod t^*`$, safety stock, and the Lagrange budget (including $`\lambda = 3.8`$, $`Q = 50`$ and $`Q = 20`$) are checked against hand calculation.
+
+## Licence
+
+This project is released under the [MIT License](LICENSE).
