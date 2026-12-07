@@ -2,11 +2,11 @@ import type { ReactNode } from 'react'
 import { Tex } from './Tex'
 
 const SHARED = [
-  'Demand is deterministic and constant.',
-  'Ordering cost K is fixed per order. There are no quantity discounts.',
-  'Holding cost is linear in the stock on hand and in time.',
-  'Purchase cost pD is left out. It does not depend on Q, so it does not change Q*.',
-  'D, K, h, s and P are annual rates. Convert a monthly holding cost before you type it in (multiply by 12).',
+  'Demand is steady. You know how much you will use.',
+  'Each order costs the same. There are no bulk discounts.',
+  'Holding cost grows with how much you keep and how long you keep it.',
+  'The purchase price is left out. It does not depend on the order size, so it does not change the best quantity.',
+  'D, h, s and P are all per year. If holding cost is monthly, multiply it by 12 before you enter it.',
 ]
 
 export function FormulaPanel({

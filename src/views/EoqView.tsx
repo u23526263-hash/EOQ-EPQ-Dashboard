@@ -51,7 +51,7 @@ export function EoqView({ state, patch }: { state: ModelState; patch: (partial: 
   return (
     <>
       <ModelIntro title="Basic EOQ">
-        Instant replenishment and no shortages. The order quantity balances the annual ordering cost against the annual holding cost.
+        Stock arrives in one delivery and you do not plan to run short. The order size balances what you pay to place orders against what you pay to hold stock for the year.
       </ModelIntro>
       <Workspace
         kpis={

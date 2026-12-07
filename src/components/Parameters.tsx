@@ -11,8 +11,9 @@ interface PatchProps {
 export function BasisNote() {
   return (
     <p className="basis-note">
-      Costs are rates. <span className="sym">D</span>, <span className="sym">h</span>, <span className="sym">s</span> and{' '}
-      <span className="sym">P</span> are per year. The time basis has to match the formula sheet.
+      Use one year for every rate. <span className="sym">D</span> is yearly use, <span className="sym">h</span> and{' '}
+      <span className="sym">s</span> are yearly costs, and <span className="sym">P</span> is a yearly rate. A monthly
+      holding cost has to be multiplied by 12.
     </p>
   )
 }
@@ -36,6 +37,7 @@ export function CostInputs({
         max={2500}
         step={1}
         onChange={(D) => patch({ D })}
+        hint="How much you use or sell in a year. Stick to one unit throughout, such as a kilogram or a box."
       />
       <NumberField
         id="field-K"
@@ -47,6 +49,7 @@ export function CostInputs({
         max={160}
         step={1}
         onChange={(K) => patch({ K })}
+        hint="Cost each time you place an order: delivery, admin."
       />
       <NumberField
         id="field-h"
@@ -58,6 +61,7 @@ export function CostInputs({
         max={8}
         step={0.05}
         onChange={(h) => patch({ h })}
+        hint="Cost of keeping one unit in stock for a year."
       />
       {production && (
         <NumberField
@@ -70,7 +74,11 @@ export function CostInputs({
           max={8000}
           step={10}
           onChange={(P) => patch({ P })}
-          hint={Number.isFinite(ratio) ? `P/D = ${formatNum(ratio, 2)}. P has to stay above D.` : undefined}
+          hint={
+            Number.isFinite(ratio)
+              ? `How fast you can make or refill stock, per year. P/D = ${formatNum(ratio, 2)}. It has to stay above demand.`
+              : 'How fast you can make or refill stock, per year. It has to stay above demand.'
+          }
         />
       )}
       {shortage && (
@@ -84,7 +92,7 @@ export function CostInputs({
           max={24}
           step={0.1}
           onChange={(s) => patch({ s })}
-          hint="Cost of one unit backordered for a year. A very large s pulls the answer back to the basic EOQ."
+          hint="What it costs to be short of one unit for a year. A very high shortage cost brings the answer back to ordering with no shortages."
         />
       )}
     </>
@@ -117,7 +125,7 @@ export function LeadFields({
         max={max}
         step={step}
         onChange={(L) => patch({ L })}
-        hint="Changing the unit keeps the same duration. On the safety-stock tab, σ is rescaled with the square root of time so SS stays put."
+        hint="How long you wait after ordering before the delivery arrives. Switching days, weeks or years keeps the same wait."
       />
     </>
   )
@@ -137,7 +145,7 @@ export function BasisFields({ state, patch }: PatchProps) {
         max={366}
         step={1}
         onChange={(daysPerYear) => patch({ daysPerYear })}
-        hint="250 is a working year. 365 is a calendar year. Cycle time in days, and a lead time entered in days or weeks, uses this count."
+        hint="250 counts working days. 365 counts every day. Lead time in days or weeks uses this count."
       />
       <div className="chips" role="group" aria-label="Common year lengths">
         {[250, 365].map((days) => (
@@ -172,6 +180,7 @@ export function ServiceFields({ state, patch }: PatchProps) {
     { value: 0.95, label: '95%' },
     { value: 0.975, label: '97.5%' },
     { value: 0.99, label: '99%' },
+    { value: 0.995, label: '99.5%' },
   ]
   return (
     <>
@@ -195,7 +204,7 @@ export function ServiceFields({ state, patch }: PatchProps) {
         max={0.999}
         step={0.001}
         onChange={(service) => patch({ service })}
-        hint="Cycle service level. z is the standard normal quantile: 90% → 1.282, 95% → 1.645, 99% → 2.326."
+        hint="How sure you want to be of not running out while you wait for a delivery. 99.5% is very sure. z is the buffer that matches that chance: 95% → 1.645, 99% → 2.326, 99.5% → 2.576."
       />
     </>
   )
