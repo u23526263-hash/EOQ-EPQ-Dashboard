@@ -1,0 +1,7 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Domain root. GitHub Pages uses /EOQ-EPQ-Dashboard/ (see vite.config.ts).
+[build.environment]
+  BASE_PATH = "/"
