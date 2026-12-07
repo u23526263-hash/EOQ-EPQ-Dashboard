@@ -6,8 +6,24 @@ import { Banner, ChartCard, Kpi, KpiGrid, Worked, Workspace } from '../component
 import { useSize } from '../components/useSize'
 import { multiItemBudget } from '../math/budget'
 import { formatMoney, formatNum, formatTick } from '../math/format'
-import type { ItemInput, ModelState } from '../state/defaults'
+import { createItem, type ItemInput, type ModelState } from '../state/defaults'
 import { CHART_CHROME, COLOR } from '../theme'
+
+function itemLabel(name: string, index: number): string {
+  return name.trim() || `Item ${index + 1}`
+}
+
+function uniqueLabels(names: string[]): string[] {
+  const counts = new Map<string, number>()
+  const seen = new Map<string, number>()
+  for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1)
+  return names.map((name) => {
+    if ((counts.get(name) ?? 0) < 2) return name
+    const n = (seen.get(name) ?? 0) + 1
+    seen.set(name, n)
+    return `${name} (${n})`
+  })
+}
 
 const tick = { fill: CHART_CHROME.tick, fontSize: 12, fontFamily: CHART_CHROME.font }
 const axis = { stroke: CHART_CHROME.axis }
@@ -18,13 +34,24 @@ export function BudgetView({ state, patch }: { state: ModelState; patch: (partia
     [state.K, state.i, state.B, state.items],
   )
 
+  const chartData = useMemo(() => {
+    if (!result.ok) return []
+    const labels = uniqueLabels(result.items.map((row, index) => itemLabel(row.name, index)))
+    return result.items.map((item, index) => ({
+      id: state.items[index]?.id ?? `row-${index}`,
+      name: labels[index],
+      budget: item.Q,
+      free: item.QUnconstrained,
+    }))
+  }, [result, state.items])
+
   function updateItem(index: number, partial: Partial<ItemInput>) {
     patch({ items: state.items.map((item, i) => (i === index ? { ...item, ...partial } : item)) })
   }
 
   function addItem() {
     if (state.items.length >= 8) return
-    patch({ items: [...state.items, { name: `Item ${state.items.length + 1}`, D: 500, c: 10 }] })
+    patch({ items: [...state.items, createItem({ name: `Item ${state.items.length + 1}`, D: 500, c: 10 })] })
   }
 
   function removeItem(index: number) {
@@ -139,7 +166,7 @@ export function BudgetView({ state, patch }: { state: ModelState; patch: (partia
           {state.items.map((item, index) => {
             const row = result.ok ? result.items[index] : undefined
             return (
-              <article className="item-card" key={`${item.name}-${index}`}>
+              <article className="item-card" key={item.id}>
                 <div className="item-head">
                   <input
                     aria-label={`Name of item ${index + 1}`}
@@ -152,7 +179,7 @@ export function BudgetView({ state, patch }: { state: ModelState; patch: (partia
                   </button>
                 </div>
                 <NumberField
-                  id={`field-item-${index}-D`}
+                  id={`field-item-${item.id}-D`}
                   label="Annual demand"
                   symbol="D_j"
                   unit="units / year"
@@ -163,7 +190,7 @@ export function BudgetView({ state, patch }: { state: ModelState; patch: (partia
                   onChange={(D) => updateItem(index, { D })}
                 />
                 <NumberField
-                  id={`field-item-${index}-c`}
+                  id={`field-item-${item.id}-c`}
                   label="Unit cost"
                   symbol="c_j"
                   unit={`${state.currency} / unit`}
@@ -229,11 +256,7 @@ export function BudgetView({ state, patch }: { state: ModelState; patch: (partia
                   <BarChart
                     width={width}
                     height={height}
-                    data={result.items.map((item) => ({
-                      name: item.name,
-                      budget: item.Q,
-                      free: item.QUnconstrained,
-                    }))}
+                    data={chartData}
                     margin={{ top: 12, right: 12, left: 0, bottom: 4 }}
                   >
                     <CartesianGrid stroke={CHART_CHROME.grid} strokeDasharray="3 6" />
@@ -274,8 +297,8 @@ export function BudgetView({ state, patch }: { state: ModelState; patch: (partia
                 </tr>
               </thead>
               <tbody>
-                {result.items.map((item) => (
-                  <tr key={item.name}>
+                {result.items.map((item, index) => (
+                  <tr key={state.items[index]?.id ?? index}>
                     <th scope="row">{item.name}</th>
                     <td className="num">{formatNum(item.Q)}</td>
                     <td className="num">{formatNum(item.QUnconstrained)}</td>

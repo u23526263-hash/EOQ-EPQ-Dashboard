@@ -3,9 +3,27 @@ import type { TimeUnit } from '../math/safety'
 export type TabId = 'eoq' | 'epq' | 'backorder' | 'safety' | 'compare' | 'budget'
 
 export interface ItemInput {
+  id: string
   name: string
   D: number
   c: number
+}
+
+let itemIdSeq = 0
+
+/** Stable identity for list keys. Not stored in the shareable URL. */
+export function newItemId(): string {
+  itemIdSeq += 1
+  return `item-${itemIdSeq}`
+}
+
+export function createItem(input: { name: string; D: number; c: number; id?: string }): ItemInput {
+  return {
+    id: input.id ?? newItemId(),
+    name: input.name,
+    D: input.D,
+    c: input.c,
+  }
 }
 
 export interface ModelState {
@@ -41,8 +59,8 @@ export const TABS: { id: TabId; label: string; short: string }[] = [
 export const CURRENCIES = ['R', '$', '€', '£'] as const
 
 const DEFAULT_ITEMS: ItemInput[] = [
-  { name: 'Fastener', D: 1000, c: 10 },
-  { name: 'Bracket', D: 400, c: 25 },
+  { id: 'item-fastener', name: 'Fastener', D: 1000, c: 10 },
+  { id: 'item-bracket', name: 'Bracket', D: 400, c: 25 },
 ]
 
 /**
@@ -72,7 +90,7 @@ export const DEFAULT_STATE: ModelState = {
 }
 
 export function cloneState(state: ModelState = DEFAULT_STATE): ModelState {
-  return { ...state, items: state.items.map((item) => ({ ...item })) }
+  return { ...state, items: state.items.map((item) => createItem(item)) }
 }
 
 /** Illustrative municipal chlorine case. Not real plant data. Demand is 100 kg/day, stored as a yearly total. */
@@ -167,7 +185,7 @@ export const PRESETS: { id: string; label: string; detail: string; patch: Partia
       K: 50,
       i: 0.2,
       B: 500,
-      items: DEFAULT_ITEMS.map((item) => ({ ...item })),
+      items: DEFAULT_ITEMS.map((item) => createItem(item)),
     },
   },
 ]

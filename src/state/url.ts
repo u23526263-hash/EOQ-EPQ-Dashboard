@@ -1,4 +1,4 @@
-import { cloneState, DEFAULT_STATE, type ItemInput, type ModelState, type TabId, TABS } from './defaults'
+import { cloneState, createItem, DEFAULT_STATE, type ItemInput, type ModelState, type TabId, TABS } from './defaults'
 import type { TimeUnit } from '../math/safety'
 
 const UNITS: TimeUnit[] = ['days', 'weeks', 'years']
@@ -33,8 +33,10 @@ function decodeItems(raw: string | null): ItemInput[] {
     const [name, demand, cost] = row.split('~')
     const D = Number(demand)
     const c = Number(cost)
-    if (!name || !Number.isFinite(D) || !Number.isFinite(c)) continue
-    parsed.push({ name: cleanName(name) || 'Item', D, c })
+    if (!Number.isFinite(D) || !Number.isFinite(c)) continue
+    // Names may be blank (cleared in the editor). Ids are assigned fresh so
+    // older links that only stored name~D~c keep working.
+    parsed.push(createItem({ name: cleanName(name ?? ''), D, c }))
     if (parsed.length === 12) break
   }
   return parsed.length > 0 ? parsed : fallback

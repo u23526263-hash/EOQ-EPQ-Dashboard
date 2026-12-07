@@ -8,7 +8,7 @@ import { EoqView } from './views/EoqView'
 import { EpqView } from './views/EpqView'
 import { HowToView } from './views/HowToView'
 import { SafetyView } from './views/SafetyView'
-import { cloneState, DEFAULT_STATE, PRESETS, TABS, type ModelState, type TabId } from './state/defaults'
+import { cloneState, createItem, DEFAULT_STATE, PRESETS, TABS, type ModelState, type TabId } from './state/defaults'
 import { parseState, serializeState } from './state/url'
 
 const TITLES: Record<TabId, string> = {
@@ -76,7 +76,7 @@ export function App() {
     setState((current) => ({
       ...current,
       ...partial,
-      items: partial.items ? partial.items.map((item) => ({ ...item })) : current.items,
+      items: partial.items ? partial.items.map((item) => createItem(item)) : current.items,
     }))
   }
 
