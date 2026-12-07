@@ -1,6 +1,6 @@
 # EOQ-EPQ-Dashboard
 
-A free inventory planner for shops, factories and public organisations, made by University of Pretoria Industrial Engineering. Work out how much to order, when to reorder and how much safety stock to hold, so you never run out of what matters, from shop stock to water-treatment chemicals.
+A free inventory planner for shops, factories and public organisations, made by University of Pretoria Industrial Engineering student. Work out how much to order, when to reorder and how much safety stock to hold, so you never run out of what matters, from shop stock to water-treatment chemicals.
 
 It is a static site: the maths runs in the browser, and a link can carry a whole scenario in the query string. Open `#how-to` for a plain-language guide. Try this includes an illustrative chlorine example for a water-treatment works. Those figures are not real municipal data.
 
