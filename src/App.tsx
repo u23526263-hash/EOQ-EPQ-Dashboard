@@ -179,9 +179,6 @@ export function App() {
           <p className="eyebrow">University of Pretoria · Industrial Engineering</p>
           <div className="title-row">
             <h1>Lot sizing</h1>
-            <a className="help-mark" href="#how-to" aria-label="How to use">
-              ?
-            </a>
           </div>
           <p className="lede">
             Work out how much to order, when to reorder and how much safety stock to hold, so you never run out of what
