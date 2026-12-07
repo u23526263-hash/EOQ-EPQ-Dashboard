@@ -7,9 +7,10 @@ import { useSize } from '../components/useSize'
 import { multiItemBudget } from '../math/budget'
 import { formatMoney, formatNum, formatTick } from '../math/format'
 import type { ItemInput, ModelState } from '../state/defaults'
-import { COLOR } from '../theme'
+import { CHART_CHROME, COLOR } from '../theme'
 
-const tick = { fill: '#5e574c', fontSize: 12, fontFamily: 'Figtree, sans-serif' }
+const tick = { fill: CHART_CHROME.tick, fontSize: 12, fontFamily: CHART_CHROME.font }
+const axis = { stroke: CHART_CHROME.axis }
 
 export function BudgetView({ state, patch }: { state: ModelState; patch: (partial: Partial<ModelState>) => void }) {
   const result = useMemo(
@@ -214,7 +215,7 @@ export function BudgetView({ state, patch }: { state: ModelState; patch: (partia
 
         <ChartCard
           title="Order quantities"
-          description="Crimson bars are the lots under the budget. Grey bars are the lots if the budget were ignored."
+          description="Green bars are the lots under the budget. Gold bars are the lots if the budget were ignored."
           summary={
             result.ok
               ? result.items.map((item) => `${item.name} orders ${formatNum(item.Q)} instead of ${formatNum(item.QUnconstrained)}`).join('. ')
@@ -235,15 +236,19 @@ export function BudgetView({ state, patch }: { state: ModelState; patch: (partia
                     }))}
                     margin={{ top: 12, right: 12, left: 0, bottom: 4 }}
                   >
-                    <CartesianGrid stroke="#e4dcd0" strokeDasharray="3 6" />
-                    <XAxis dataKey="name" tick={tick} axisLine={{ stroke: '#e4dcd0' }} tickLine={{ stroke: '#e4dcd0' }} />
-                    <YAxis width={52} tick={tick} axisLine={{ stroke: '#e4dcd0' }} tickLine={{ stroke: '#e4dcd0' }} tickFormatter={(value: number) => formatTick(value)} />
+                    <CartesianGrid stroke={CHART_CHROME.grid} strokeDasharray="3 6" />
+                    <XAxis dataKey="name" tick={tick} axisLine={axis} tickLine={axis} />
+                    <YAxis width={52} tick={tick} axisLine={axis} tickLine={axis} tickFormatter={(value: number) => formatTick(value)} />
                     <Tooltip
                       wrapperStyle={{ outline: 'none' }}
+                      contentStyle={{ background: CHART_CHROME.tip, border: '1px solid rgba(255,255,255,0.45)', borderRadius: 0 }}
+                      labelStyle={{ color: '#ffffff' }}
+                      itemStyle={{ color: '#d5dbe3' }}
+                      cursor={{ fill: 'rgba(255,255,255,0.04)' }}
                       formatter={(value: number, name: string) => [formatNum(value), name === 'budget' ? 'With the budget' : 'Without the budget']}
                     />
-                    <Bar dataKey="budget" name="With the budget" fill={COLOR.marker} radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                    <Bar dataKey="free" name="Without the budget" fill={COLOR.free} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                    <Bar dataKey="budget" name="With the budget" fill={COLOR.marker} isAnimationActive={false} />
+                    <Bar dataKey="free" name="Without the budget" fill={COLOR.free} isAnimationActive={false} />
                   </BarChart>
                 )}
               </div>
