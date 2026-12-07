@@ -1,0 +1,408 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_EOQDashboard" targetNamespace="http://up.ac.za/ie/eoq-epq-dashboard" exporter="Camunda Modeler" exporterVersion="5.31.0">
+  <bpmn:collaboration id="Collaboration_EOQDashboard">
+    <bpmn:participant id="Participant_Dashboard" name="EOQ / EPQ Inventory Dashboard" processRef="Process_DashboardWorkflow" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_DashboardWorkflow" name="EOQ / EPQ dashboard user workflow" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_User" name="User (retailer / production planner)">
+        <bpmn:flowNodeRef>StartEvent_Open</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SelectTab</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EnterParams</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Review</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Next</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CopyLink</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Finish</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Dashboard" name="Dashboard (web app)">
+        <bpmn:flowNodeRef>Gateway_SharedURL</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_LoadShared</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_LoadDefaults</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_MergeLoad</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Validate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Valid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ShowError</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Calculate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Render</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EncodeURL</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_Open" name="Open dashboard">
+      <bpmn:outgoing>Flow_Start_SharedURL</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:exclusiveGateway id="Gateway_SharedURL" name="Shared parameters in URL?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_Start_SharedURL</bpmn:incoming>
+      <bpmn:outgoing>Flow_Shared_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Shared_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_LoadShared" name="Load inputs from URL">
+      <bpmn:incoming>Flow_Shared_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_Shared_toMerge</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_LoadDefaults" name="Load default inputs">
+      <bpmn:incoming>Flow_Shared_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_Defaults_toMerge</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="Gateway_MergeLoad" name="" gatewayDirection="Converging">
+      <bpmn:incoming>Flow_Shared_toMerge</bpmn:incoming>
+      <bpmn:incoming>Flow_Defaults_toMerge</bpmn:incoming>
+      <bpmn:outgoing>Flow_Merge_Select</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_SelectTab" name="Select model tab">
+      <bpmn:incoming>Flow_Merge_Select</bpmn:incoming>
+      <bpmn:incoming>Flow_Switch</bpmn:incoming>
+      <bpmn:outgoing>Flow_Select_Enter</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_EnterParams" name="Enter / adjust parameters&#10;or load a preset">
+      <bpmn:incoming>Flow_Select_Enter</bpmn:incoming>
+      <bpmn:incoming>Flow_Error_Enter</bpmn:incoming>
+      <bpmn:incoming>Flow_Adjust</bpmn:incoming>
+      <bpmn:outgoing>Flow_Enter_Validate</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_Validate" name="Validate inputs">
+      <bpmn:incoming>Flow_Enter_Validate</bpmn:incoming>
+      <bpmn:outgoing>Flow_Validate_XOR</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="Gateway_Valid" name="Inputs valid?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_Validate_XOR</bpmn:incoming>
+      <bpmn:outgoing>Flow_Valid_No</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Valid_Yes</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_ShowError" name="Show error message">
+      <bpmn:documentation>Invalid inputs include P ≤ D, s ≤ 0 where required, and zero or negative values.</bpmn:documentation>
+      <bpmn:incoming>Flow_Valid_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_Error_Enter</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_Calculate" name="Calculate Q*, costs and RoP">
+      <bpmn:documentation>Computes Q*, C(Q*), t*, orders per year, max inventory, b*, safety stock and reorder point as applicable to the selected model.</bpmn:documentation>
+      <bpmn:incoming>Flow_Valid_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_Calc_Render</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_Render" name="Render KPI cards and charts">
+      <bpmn:documentation>Draws KPI cards, the total-cost curve with Q* marked, and the sawtooth inventory chart. The Compare tab overlays model cost curves.</bpmn:documentation>
+      <bpmn:incoming>Flow_Calc_Render</bpmn:incoming>
+      <bpmn:outgoing>Flow_Render_Review</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_Review" name="Review results">
+      <bpmn:incoming>Flow_Render_Review</bpmn:incoming>
+      <bpmn:incoming>Flow_Copy_Review</bpmn:incoming>
+      <bpmn:outgoing>Flow_Review_Next</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="Gateway_Next" name="What next?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_Review_Next</bpmn:incoming>
+      <bpmn:outgoing>Flow_Finish</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Share</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Adjust</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Switch</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_EncodeURL" name="Encode inputs into URL">
+      <bpmn:documentation>Encodes the current model and inputs in the query string so the scenario can be reopened later.</bpmn:documentation>
+      <bpmn:incoming>Flow_Share</bpmn:incoming>
+      <bpmn:outgoing>Flow_Encode_Copy</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_CopyLink" name="Copy shareable link">
+      <bpmn:incoming>Flow_Encode_Copy</bpmn:incoming>
+      <bpmn:outgoing>Flow_Copy_Review</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:endEvent id="EndEvent_Finish" name="Finish">
+      <bpmn:incoming>Flow_Finish</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_Start_SharedURL" sourceRef="StartEvent_Open" targetRef="Gateway_SharedURL" />
+    <bpmn:sequenceFlow id="Flow_Shared_Yes" name="Yes" sourceRef="Gateway_SharedURL" targetRef="Task_LoadShared" />
+    <bpmn:sequenceFlow id="Flow_Shared_No" name="No" sourceRef="Gateway_SharedURL" targetRef="Task_LoadDefaults" />
+    <bpmn:sequenceFlow id="Flow_Shared_toMerge" sourceRef="Task_LoadShared" targetRef="Gateway_MergeLoad" />
+    <bpmn:sequenceFlow id="Flow_Defaults_toMerge" sourceRef="Task_LoadDefaults" targetRef="Gateway_MergeLoad" />
+    <bpmn:sequenceFlow id="Flow_Merge_Select" sourceRef="Gateway_MergeLoad" targetRef="Task_SelectTab" />
+    <bpmn:sequenceFlow id="Flow_Select_Enter" sourceRef="Task_SelectTab" targetRef="Task_EnterParams" />
+    <bpmn:sequenceFlow id="Flow_Enter_Validate" sourceRef="Task_EnterParams" targetRef="Task_Validate" />
+    <bpmn:sequenceFlow id="Flow_Validate_XOR" sourceRef="Task_Validate" targetRef="Gateway_Valid" />
+    <bpmn:sequenceFlow id="Flow_Valid_No" name="No" sourceRef="Gateway_Valid" targetRef="Task_ShowError" />
+    <bpmn:sequenceFlow id="Flow_Valid_Yes" name="Yes" sourceRef="Gateway_Valid" targetRef="Task_Calculate" />
+    <bpmn:sequenceFlow id="Flow_Error_Enter" sourceRef="Task_ShowError" targetRef="Task_EnterParams" />
+    <bpmn:sequenceFlow id="Flow_Calc_Render" sourceRef="Task_Calculate" targetRef="Task_Render" />
+    <bpmn:sequenceFlow id="Flow_Render_Review" sourceRef="Task_Render" targetRef="Task_Review" />
+    <bpmn:sequenceFlow id="Flow_Review_Next" sourceRef="Task_Review" targetRef="Gateway_Next" />
+    <bpmn:sequenceFlow id="Flow_Finish" name="Finish" sourceRef="Gateway_Next" targetRef="EndEvent_Finish" />
+    <bpmn:sequenceFlow id="Flow_Share" name="Share scenario" sourceRef="Gateway_Next" targetRef="Task_EncodeURL" />
+    <bpmn:sequenceFlow id="Flow_Encode_Copy" sourceRef="Task_EncodeURL" targetRef="Task_CopyLink" />
+    <bpmn:sequenceFlow id="Flow_Copy_Review" sourceRef="Task_CopyLink" targetRef="Task_Review" />
+    <bpmn:sequenceFlow id="Flow_Adjust" name="Adjust inputs" sourceRef="Gateway_Next" targetRef="Task_EnterParams" />
+    <bpmn:sequenceFlow id="Flow_Switch" name="Switch or compare models" sourceRef="Gateway_Next" targetRef="Task_SelectTab" />
+
+    <bpmn:textAnnotation id="Annotation_Formulas">
+      <bpmn:text>Optional: open the Formulas panel to view model equations and assumptions (BLK 321 notation: D, K, h, P, s, L).</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_Formulas" associationDirection="None" sourceRef="Task_Review" targetRef="Annotation_Formulas" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_EOQDashboard">
+
+      <bpmndi:BPMNShape id="Participant_Dashboard_di" bpmnElement="Participant_Dashboard" isHorizontal="true">
+        <dc:Bounds x="80" y="50" width="2280" height="800" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_User_di" bpmnElement="Lane_User" isHorizontal="true">
+        <dc:Bounds x="110" y="50" width="2250" height="370" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Dashboard_di" bpmnElement="Lane_Dashboard" isHorizontal="true">
+        <dc:Bounds x="110" y="420" width="2250" height="430" />
+      </bpmndi:BPMNShape>
+
+      <!-- User lane, left to right -->
+      <bpmndi:BPMNShape id="StartEvent_Open_di" bpmnElement="StartEvent_Open">
+        <dc:Bounds x="160" y="217" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="202" y="226" width="96" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Task_SelectTab_di" bpmnElement="Task_SelectTab">
+        <dc:Bounds x="700" y="195" width="150" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Task_EnterParams_di" bpmnElement="Task_EnterParams">
+        <dc:Bounds x="920" y="195" width="180" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Task_Review_di" bpmnElement="Task_Review">
+        <dc:Bounds x="1540" y="195" width="170" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Gateway_Next_di" bpmnElement="Gateway_Next" isMarkerVisible="true">
+        <dc:Bounds x="1810" y="210" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1803" y="168" width="64" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Task_CopyLink_di" bpmnElement="Task_CopyLink">
+        <dc:Bounds x="1650" y="310" width="150" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="EndEvent_Finish_di" bpmnElement="EndEvent_Finish">
+        <dc:Bounds x="2160" y="217" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2163" y="256" width="31" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <!-- Dashboard lane -->
+      <bpmndi:BPMNShape id="Gateway_SharedURL_di" bpmnElement="Gateway_SharedURL" isMarkerVisible="true">
+        <dc:Bounds x="250" y="615" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="190" y="428" width="91" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Task_LoadShared_di" bpmnElement="Task_LoadShared">
+        <dc:Bounds x="360" y="460" width="150" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Task_LoadDefaults_di" bpmnElement="Task_LoadDefaults">
+        <dc:Bounds x="360" y="740" width="150" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Gateway_MergeLoad_di" bpmnElement="Gateway_MergeLoad" isMarkerVisible="true">
+        <dc:Bounds x="580" y="615" width="50" height="50" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Task_Validate_di" bpmnElement="Task_Validate">
+        <dc:Bounds x="935" y="600" width="150" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Gateway_Valid_di" bpmnElement="Gateway_Valid" isMarkerVisible="true">
+        <dc:Bounds x="1170" y="615" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1157" y="552" width="76" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Task_ShowError_di" bpmnElement="Task_ShowError">
+        <dc:Bounds x="1115" y="740" width="160" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Task_Calculate_di" bpmnElement="Task_Calculate">
+        <dc:Bounds x="1320" y="600" width="170" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Task_Render_di" bpmnElement="Task_Render">
+        <dc:Bounds x="1540" y="600" width="170" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Task_EncodeURL_di" bpmnElement="Task_EncodeURL">
+        <dc:Bounds x="1755" y="600" width="160" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Annotation_Formulas_di" bpmnElement="Annotation_Formulas">
+        <dc:Bounds x="1140" y="305" width="360" height="90" />
+      </bpmndi:BPMNShape>
+
+      <!-- Edges: opening and load -->
+      <bpmndi:BPMNEdge id="Flow_Start_SharedURL_di" bpmnElement="Flow_Start_SharedURL">
+        <di:waypoint x="178" y="253" />
+        <di:waypoint x="178" y="640" />
+        <di:waypoint x="250" y="640" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Shared_Yes_di" bpmnElement="Flow_Shared_Yes">
+        <di:waypoint x="275" y="615" />
+        <di:waypoint x="275" y="500" />
+        <di:waypoint x="360" y="500" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="281" y="548" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Shared_No_di" bpmnElement="Flow_Shared_No">
+        <di:waypoint x="275" y="665" />
+        <di:waypoint x="275" y="780" />
+        <di:waypoint x="360" y="780" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="281" y="708" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Shared_toMerge_di" bpmnElement="Flow_Shared_toMerge">
+        <di:waypoint x="510" y="500" />
+        <di:waypoint x="605" y="500" />
+        <di:waypoint x="605" y="615" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Defaults_toMerge_di" bpmnElement="Flow_Defaults_toMerge">
+        <di:waypoint x="510" y="780" />
+        <di:waypoint x="605" y="780" />
+        <di:waypoint x="605" y="665" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Merge_Select_di" bpmnElement="Flow_Merge_Select">
+        <di:waypoint x="630" y="640" />
+        <di:waypoint x="665" y="640" />
+        <di:waypoint x="665" y="235" />
+        <di:waypoint x="700" y="235" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Select_Enter_di" bpmnElement="Flow_Select_Enter">
+        <di:waypoint x="850" y="235" />
+        <di:waypoint x="920" y="235" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Enter_Validate_di" bpmnElement="Flow_Enter_Validate">
+        <di:waypoint x="1010" y="275" />
+        <di:waypoint x="1010" y="600" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Validate_XOR_di" bpmnElement="Flow_Validate_XOR">
+        <di:waypoint x="1085" y="640" />
+        <di:waypoint x="1170" y="640" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Valid_No_di" bpmnElement="Flow_Valid_No">
+        <di:waypoint x="1195" y="665" />
+        <di:waypoint x="1195" y="740" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1203" y="690" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Valid_Yes_di" bpmnElement="Flow_Valid_Yes">
+        <di:waypoint x="1220" y="640" />
+        <di:waypoint x="1320" y="640" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1255" y="622" width="20" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Error_Enter_di" bpmnElement="Flow_Error_Enter">
+        <di:waypoint x="1115" y="780" />
+        <di:waypoint x="885" y="780" />
+        <di:waypoint x="885" y="255" />
+        <di:waypoint x="920" y="255" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Calc_Render_di" bpmnElement="Flow_Calc_Render">
+        <di:waypoint x="1490" y="640" />
+        <di:waypoint x="1540" y="640" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Render_Review_di" bpmnElement="Flow_Render_Review">
+        <di:waypoint x="1625" y="600" />
+        <di:waypoint x="1625" y="275" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Review_Next_di" bpmnElement="Flow_Review_Next">
+        <di:waypoint x="1710" y="235" />
+        <di:waypoint x="1810" y="235" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Finish_di" bpmnElement="Flow_Finish">
+        <di:waypoint x="1860" y="235" />
+        <di:waypoint x="2160" y="235" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1980" y="214" width="31" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Share_di" bpmnElement="Flow_Share">
+        <di:waypoint x="1835" y="260" />
+        <di:waypoint x="1835" y="600" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1850" y="448" width="82" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Encode_Copy_di" bpmnElement="Flow_Encode_Copy">
+        <di:waypoint x="1780" y="600" />
+        <di:waypoint x="1780" y="390" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Copy_Review_di" bpmnElement="Flow_Copy_Review">
+        <di:waypoint x="1725" y="310" />
+        <di:waypoint x="1725" y="275" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Adjust_di" bpmnElement="Flow_Adjust">
+        <di:waypoint x="1850" y="210" />
+        <di:waypoint x="1850" y="140" />
+        <di:waypoint x="1010" y="140" />
+        <di:waypoint x="1010" y="195" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1288" y="146" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Flow_Switch_di" bpmnElement="Flow_Switch">
+        <di:waypoint x="1820" y="210" />
+        <di:waypoint x="1820" y="90" />
+        <di:waypoint x="775" y="90" />
+        <di:waypoint x="775" y="195" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1230" y="96" width="136" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="Association_Formulas_di" bpmnElement="Association_Formulas">
+        <di:waypoint x="1540" y="255" />
+        <di:waypoint x="1500" y="350" />
+      </bpmndi:BPMNEdge>
+
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

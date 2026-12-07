@@ -1,0 +1,15 @@
+export const COLOR = {
+  ordering: '#0B5CAB',
+  holding: '#8A5A00',
+  shortage: '#0E6B52',
+  total: '#1C1916',
+  marker: '#8D1C31',
+  eoq: '#0B5CAB',
+  epq: '#8A5A00',
+  backorder: '#0E6B52',
+  inventory: '#8D1C31',
+  rop: '#0B5CAB',
+  ss: '#0E6B52',
+  zero: '#6F685E',
+  free: '#8A8176',
+} as const
