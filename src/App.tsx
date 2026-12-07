@@ -1,4 +1,5 @@
 import { useEffect, useState, type KeyboardEvent } from 'react'
+import { JohannesburgSkyline, SouthAfricanFlag } from './components/Marks'
 import { Tex } from './components/Tex'
 import { BackorderView } from './views/BackorderView'
 import { BudgetView } from './views/BudgetView'
@@ -84,7 +85,10 @@ export function App() {
       </a>
       <header className="topbar">
         <div className="topbar-inner">
-          <p className="wordmark">Lot sizing</p>
+          <div className="brand">
+            <SouthAfricanFlag />
+            <p className="wordmark">Lot sizing</p>
+          </div>
           <div className="tabbar" role="tablist" aria-label="Lot-sizing models" onKeyDown={onTabKey}>
             {TABS.map((tab) => (
               <button
@@ -103,10 +107,12 @@ export function App() {
             ))}
           </div>
         </div>
+        <div className="flag-stripe" aria-hidden="true" />
       </header>
 
       <section className="hero" aria-label="Lot sizing">
         <div className="stars" aria-hidden="true" />
+        <JohannesburgSkyline />
         <div className="hero-inner">
           <p className="eyebrow">University of Pretoria · Industrial Engineering</p>
           <h1>Lot sizing</h1>
@@ -156,6 +162,7 @@ export function App() {
         <footer className="footer">
           <p>Built for fun around UP BLK 321 lot-sizing; not official course material.</p>
           <p>Runs in the browser. A shared link keeps the inputs in the address bar.</p>
+          <p>Made in Mzansi.</p>
         </footer>
       </div>
     </>

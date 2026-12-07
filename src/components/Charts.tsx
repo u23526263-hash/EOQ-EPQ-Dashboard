@@ -88,7 +88,7 @@ export function CostChart({
               <Line type="monotone" dataKey="shortage" name="Shortage" stroke={COLOR.shortage} strokeWidth={2} strokeDasharray="2 3" dot={false} isAnimationActive={false} />
             )}
             <Line type="monotone" dataKey="total" name="C(Q)" stroke={COLOR.total} strokeWidth={2.75} dot={false} isAnimationActive={false} />
-            <ReferenceLine x={qStar} stroke={COLOR.marker} strokeDasharray="4 3" label={{ value: 'Q*', position: 'insideTopRight', fill: COLOR.marker, fontSize: 12 }} />
+            <ReferenceLine x={qStar} stroke={COLOR.marker} strokeDasharray="4 3" label={{ value: 'Q*', position: 'insideTopRight', fill: CHART_CHROME.label, fontSize: 12, fontFamily: CHART_CHROME.font }} />
             <ReferenceDot x={qStar} y={cStar} r={5} fill={COLOR.marker} stroke={CHART_CHROME.dot} strokeWidth={1.5} />
           </LineChart>
         )}

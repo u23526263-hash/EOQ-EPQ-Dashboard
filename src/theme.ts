@@ -1,18 +1,18 @@
 /** Presentation colours only. They are not used by the lot-sizing maths. */
 export const COLOR = {
-  ordering: '#b7c4d6',
-  holding: '#8b939e',
-  shortage: '#d5dbe3',
-  total: '#ffffff',
-  marker: '#ffffff',
-  eoq: '#ffffff',
-  epq: '#b7c4d6',
-  backorder: '#8b939e',
-  inventory: '#ffffff',
-  rop: '#b7c4d6',
-  ss: '#8b939e',
-  zero: '#5e656e',
-  free: '#8b939e',
+  ordering: '#FFB81C',
+  holding: '#d5dbe3',
+  shortage: '#E03C31',
+  total: '#007749',
+  marker: '#007749',
+  eoq: '#007749',
+  epq: '#FFB81C',
+  backorder: '#d5dbe3',
+  inventory: '#007749',
+  rop: '#FFB81C',
+  ss: '#d5dbe3',
+  zero: '#6d737c',
+  free: '#FFB81C',
 } as const
 
 export const CHART_CHROME = {
@@ -20,6 +20,7 @@ export const CHART_CHROME = {
   axis: '#6d737c',
   tick: '#9aa1aa',
   font: 'Barlow, "Avenir Next", "Segoe UI", sans-serif',
-  dot: '#000000',
+  dot: '#ffffff',
   tip: '#000000',
+  label: '#FFB81C',
 } as const

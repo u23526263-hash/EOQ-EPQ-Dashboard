@@ -215,7 +215,7 @@ export function BudgetView({ state, patch }: { state: ModelState; patch: (partia
 
         <ChartCard
           title="Order quantities"
-          description="White bars are the lots under the budget. Grey bars are the lots if the budget were ignored."
+          description="Green bars are the lots under the budget. Gold bars are the lots if the budget were ignored."
           summary={
             result.ok
               ? result.items.map((item) => `${item.name} orders ${formatNum(item.Q)} instead of ${formatNum(item.QUnconstrained)}`).join('. ')
