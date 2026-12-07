@@ -82,38 +82,9 @@ export function App() {
       <a className="skip-link" href="#model">
         Skip to the model
       </a>
-      <div className="page">
-        <header className="masthead">
-          <div>
-            <div className="brand">
-              <svg className="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
-                <rect x="1" y="1" width="62" height="62" rx="14" fill="currentColor" />
-                <path
-                  d="M12 46 L26 18 V46 L40 18 V46 L54 20"
-                  fill="none"
-                  stroke="#fffdf8"
-                  strokeWidth="3.2"
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                />
-              </svg>
-              <div>
-                <p className="eyebrow">University of Pretoria · Industrial Engineering</p>
-                <h1>Lot sizing</h1>
-              </div>
-            </div>
-            <p className="lede">
-              BLK 321 models for order quantity, finite production, planned backorders and safety stock. Move an input.
-              The lot size, the annual cost and the inventory picture move with it.
-            </p>
-          </div>
-          <div className="header-eq" aria-hidden="true">
-            <Tex expr={String.raw`Q^{*}=\sqrt{2KD/h}`} />
-            <p className="header-kicker">The lot that balances an order against a year of holding.</p>
-          </div>
-        </header>
-
-        <div className="sticky-tools">
+      <header className="topbar">
+        <div className="topbar-inner">
+          <p className="wordmark">Lot sizing</p>
           <div className="tabbar" role="tablist" aria-label="Lot-sizing models" onKeyDown={onTabKey}>
             {TABS.map((tab) => (
               <button
@@ -131,30 +102,49 @@ export function App() {
               </button>
             ))}
           </div>
-          <div className="preset-bar">
-            <span className="section-label">Try this</span>
-            {PRESETS.map((preset) => (
-              <button key={preset.id} type="button" className="preset" title={preset.detail} onClick={() => applyPreset(preset.patch)}>
-                {preset.label}
-              </button>
-            ))}
-            <button
-              type="button"
-              className="preset"
-              onClick={() => setState(cloneState({ ...DEFAULT_STATE, tab: state.tab }))}
-            >
-              Reset
-            </button>
-            <button type="button" className="preset ghost" onClick={() => void copyLink()}>
-              {copied ? 'Copied' : 'Copy link'}
-            </button>
-            <span className="sr-only" aria-live="polite">
-              {copied ? 'Link copied' : ''}
-            </span>
+        </div>
+      </header>
+
+      <section className="hero" aria-label="Lot sizing">
+        <div className="stars" aria-hidden="true" />
+        <div className="hero-inner">
+          <p className="eyebrow">University of Pretoria · Industrial Engineering</p>
+          <h1>Lot sizing</h1>
+          <p className="lede">
+            BLK 321 models for order quantity, finite production, planned backorders and safety stock. Move an input.
+            The lot size, the annual cost and the inventory picture move with it.
+          </p>
+          <div className="header-eq">
+            <Tex expr={String.raw`Q^{*}=\sqrt{2KD/h}`} display />
+            <p className="header-kicker">The lot that balances an order against a year of holding.</p>
           </div>
         </div>
+      </section>
 
-        <main id="model" role="tabpanel" aria-labelledby={`tab-${state.tab}`} tabIndex={-1}>
+      <div className="page">
+        <div className="preset-bar">
+          <span className="section-label">Try this</span>
+          {PRESETS.map((preset) => (
+            <button key={preset.id} type="button" className="preset" title={preset.detail} onClick={() => applyPreset(preset.patch)}>
+              {preset.label}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="preset"
+            onClick={() => setState(cloneState({ ...DEFAULT_STATE, tab: state.tab }))}
+          >
+            Reset
+          </button>
+          <button type="button" className="preset" onClick={() => void copyLink()}>
+            {copied ? 'Copied' : 'Copy link'}
+          </button>
+          <span className="sr-only" aria-live="polite">
+            {copied ? 'Link copied' : ''}
+          </span>
+        </div>
+
+        <main id="model" key={state.tab} className="model-stage" role="tabpanel" aria-labelledby={`tab-${state.tab}`} tabIndex={-1}>
           {state.tab === 'eoq' && <EoqView state={state} patch={patch} />}
           {state.tab === 'epq' && <EpqView state={state} patch={patch} />}
           {state.tab === 'backorder' && <BackorderView state={state} patch={patch} />}

@@ -2,12 +2,12 @@ import { CartesianGrid, Line, LineChart, ReferenceArea, ReferenceDot, ReferenceL
 import { inventoryAxis } from '../charts/axis'
 import type { ComparePoint, CostPoint, Polyline, XY } from '../charts/series'
 import { formatMoney, formatNum, formatTick } from '../math/format'
-import { COLOR } from '../theme'
+import { CHART_CHROME, COLOR } from '../theme'
 import { useSize } from './useSize'
 import { Legend } from './ui'
 
-const tick = { fill: '#5e574c', fontSize: 12, fontFamily: 'Figtree, sans-serif' }
-const axis = { stroke: '#e4dcd0' }
+const tick = { fill: CHART_CHROME.tick, fontSize: 12, fontFamily: CHART_CHROME.font }
+const axis = { stroke: CHART_CHROME.axis }
 
 interface TipRow {
   name?: string
@@ -72,11 +72,12 @@ export function CostChart({
       <div className="chart-frame" ref={ref} role="img" aria-label={ariaLabel}>
         {width > 10 && height > 10 && data.length > 1 && (
           <LineChart width={width} height={height} data={data} margin={{ top: 28, right: 12, left: 0, bottom: 4 }}>
-            <CartesianGrid stroke="#e4dcd0" strokeDasharray="3 6" />
+            <CartesianGrid stroke={CHART_CHROME.grid} strokeDasharray="3 6" />
             <XAxis dataKey="Q" type="number" domain={['dataMin', 'dataMax']} tick={tick} axisLine={axis} tickLine={axis} tickFormatter={(value: number) => formatTick(value)} />
             <YAxis width={58} tick={tick} axisLine={axis} tickLine={axis} tickFormatter={(value: number) => formatTick(value)} />
             <Tooltip
               wrapperStyle={{ outline: 'none' }}
+              cursor={{ stroke: CHART_CHROME.axis }}
               content={(props) => (
                 <Tip active={props.active} payload={props.payload as TipRow[]} label={props.label as number} currency={currency} quantity />
               )}
@@ -88,7 +89,7 @@ export function CostChart({
             )}
             <Line type="monotone" dataKey="total" name="C(Q)" stroke={COLOR.total} strokeWidth={2.75} dot={false} isAnimationActive={false} />
             <ReferenceLine x={qStar} stroke={COLOR.marker} strokeDasharray="4 3" label={{ value: 'Q*', position: 'insideTopRight', fill: COLOR.marker, fontSize: 12 }} />
-            <ReferenceDot x={qStar} y={cStar} r={5} fill={COLOR.marker} stroke="#fffdf8" strokeWidth={1.5} />
+            <ReferenceDot x={qStar} y={cStar} r={5} fill={COLOR.marker} stroke={CHART_CHROME.dot} strokeWidth={1.5} />
           </LineChart>
         )}
       </div>
@@ -118,7 +119,7 @@ export function CompareChart({
       <div className="chart-frame" ref={ref} role="img" aria-label={ariaLabel}>
         {width > 10 && height > 10 && data.length > 1 && (
           <LineChart width={width} height={height} data={data} margin={{ top: 16, right: 12, left: 0, bottom: 4 }}>
-            <CartesianGrid stroke="#e4dcd0" strokeDasharray="3 6" />
+            <CartesianGrid stroke={CHART_CHROME.grid} strokeDasharray="3 6" />
             <XAxis dataKey="Q" type="number" domain={['dataMin', 'dataMax']} tick={tick} axisLine={axis} tickLine={axis} tickFormatter={(value: number) => formatTick(value)} />
             <YAxis
               width={58}
@@ -131,6 +132,7 @@ export function CompareChart({
             />
             <Tooltip
               wrapperStyle={{ outline: 'none' }}
+              cursor={{ stroke: CHART_CHROME.axis }}
               content={(props) => (
                 <Tip active={props.active} payload={props.payload as TipRow[]} label={props.label as number} currency={currency} quantity />
               )}
@@ -141,7 +143,7 @@ export function CompareChart({
             )}
             <Line type="monotone" dataKey="backorder" name="Backorders" stroke={COLOR.backorder} strokeWidth={2.4} strokeDasharray="2 3" dot={false} isAnimationActive={false} connectNulls={false} />
             {marks.map((mark) => (
-              <ReferenceDot key={`${mark.x}-${mark.color}`} x={mark.x} y={mark.y} r={5} fill={mark.color} stroke="#fffdf8" strokeWidth={1.5} />
+              <ReferenceDot key={`${mark.x}-${mark.color}`} x={mark.x} y={mark.y} r={5} fill={mark.color} stroke={CHART_CHROME.dot} strokeWidth={1.5} />
             ))}
           </LineChart>
         )}
@@ -190,11 +192,12 @@ export function InventoryChart({
       <div className="chart-frame" ref={ref} role="img" aria-label={ariaLabel}>
         {width > 10 && height > 10 && points.length > 1 && (
           <LineChart width={width} height={height} data={points} margin={{ top: 16, right: 12, left: 0, bottom: 4 }}>
-            <CartesianGrid stroke="#e4dcd0" strokeDasharray="3 6" />
+            <CartesianGrid stroke={CHART_CHROME.grid} strokeDasharray="3 6" />
             <XAxis dataKey="t" type="number" domain={['dataMin', 'dataMax']} tick={tick} axisLine={axis} tickLine={axis} tickFormatter={(value: number) => formatTick(value)} />
             <YAxis width={56} domain={domain} ticks={yTicks} allowDecimals tick={tick} axisLine={axis} tickLine={axis} tickFormatter={(value: number) => formatTick(value)} />
             <Tooltip
               wrapperStyle={{ outline: 'none' }}
+              cursor={{ stroke: CHART_CHROME.axis }}
               content={(props) => (
                 <Tip active={props.active} payload={props.payload as TipRow[]} label={props.label as number} currency="" quantity={false} />
               )}
@@ -227,7 +230,7 @@ export function InventoryChart({
               legendType="none"
             />
             {markers.map((marker, index) => (
-              <ReferenceDot key={index} x={marker.t} y={marker.I} r={4.5} fill={COLOR.rop} stroke="#fffdf8" strokeWidth={1.5} />
+              <ReferenceDot key={index} x={marker.t} y={marker.I} r={4.5} fill={COLOR.rop} stroke={CHART_CHROME.dot} strokeWidth={1.5} />
             ))}
           </LineChart>
         )}
