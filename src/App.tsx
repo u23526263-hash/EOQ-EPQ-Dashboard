@@ -6,6 +6,7 @@ import { BudgetView } from './views/BudgetView'
 import { CompareView } from './views/CompareView'
 import { EoqView } from './views/EoqView'
 import { EpqView } from './views/EpqView'
+import { HowToView } from './views/HowToView'
 import { SafetyView } from './views/SafetyView'
 import { cloneState, DEFAULT_STATE, PRESETS, TABS, type ModelState, type TabId } from './state/defaults'
 import { parseState, serializeState } from './state/url'
@@ -19,21 +20,53 @@ const TITLES: Record<TabId, string> = {
   budget: 'Budget',
 }
 
+const HOW_TO = '#how-to'
+
+function onGuideHash(): boolean {
+  return window.location.hash === HOW_TO
+}
+
 export function App() {
   const [state, setState] = useState<ModelState>(() => parseState(window.location.search))
   const [copied, setCopied] = useState(false)
+  const [howTo, setHowTo] = useState(onGuideHash)
+
+  useEffect(() => {
+    function sync() {
+      setHowTo(onGuideHash())
+    }
+    window.addEventListener('hashchange', sync)
+    window.addEventListener('popstate', sync)
+    return () => {
+      window.removeEventListener('hashchange', sync)
+      window.removeEventListener('popstate', sync)
+    }
+  }, [])
 
   useEffect(() => {
     const query = serializeState(state)
-    const next = `${window.location.pathname}?${query}`
-    if (`${window.location.pathname}${window.location.search}` !== next) {
+    const hash = window.location.hash
+    const next = `${window.location.pathname}?${query}${hash}`
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`
+    if (current !== next) {
       window.history.replaceState(null, '', next)
     }
   }, [state])
 
   useEffect(() => {
-    document.title = `${TITLES[state.tab]} · Lot sizing · BLK 321`
-  }, [state.tab])
+    document.title = howTo ? 'How to use · Lot sizing' : `${TITLES[state.tab]} · Lot sizing`
+  }, [state.tab, howTo])
+
+  useEffect(() => {
+    if (howTo) window.scrollTo(0, 0)
+  }, [howTo])
+
+  function leaveGuide() {
+    if (window.location.hash) {
+      window.history.pushState(null, '', `${window.location.pathname}${window.location.search}`)
+    }
+    setHowTo(false)
+  }
 
   function patch(partial: Partial<ModelState>) {
     setState((current) => ({ ...current, ...partial }))
@@ -57,6 +90,7 @@ export function App() {
     else return
     event.preventDefault()
     const id = TABS[next].id
+    leaveGuide()
     patch({ tab: id })
     queueMicrotask(() => document.getElementById(`tab-${id}`)?.focus())
   }
@@ -80,45 +114,82 @@ export function App() {
 
   return (
     <>
-      <a className="skip-link" href="#model">
-        Skip to the model
+      <a className="skip-link" href={howTo ? '#guide' : '#model'}>
+        {howTo ? 'Skip to the guide' : 'Skip to the model'}
       </a>
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand">
             <SouthAfricanFlag />
-            <p className="wordmark">Lot sizing</p>
+            <a
+              className="wordmark"
+              href={`${window.location.pathname}${window.location.search}`}
+              onClick={(event) => {
+                event.preventDefault()
+                leaveGuide()
+                window.scrollTo(0, 0)
+              }}
+            >
+              Lot sizing
+            </a>
           </div>
-          <div className="tabbar" role="tablist" aria-label="Lot-sizing models" onKeyDown={onTabKey}>
-            {TABS.map((tab) => (
-              <button
-                key={tab.id}
-                id={`tab-${tab.id}`}
-                type="button"
-                className="tab"
-                role="tab"
-                aria-selected={state.tab === tab.id}
-                aria-controls="model"
-                tabIndex={state.tab === tab.id ? 0 : -1}
-                onClick={() => patch({ tab: tab.id })}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div className="nav-row">
+            <div className="tabbar" role="tablist" aria-label="Lot-sizing models" onKeyDown={howTo ? undefined : onTabKey}>
+              {TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  id={`tab-${tab.id}`}
+                  type="button"
+                  className="tab"
+                  role="tab"
+                  aria-selected={!howTo && state.tab === tab.id}
+                  aria-controls="model"
+                  tabIndex={!howTo && state.tab === tab.id ? 0 : -1}
+                  onClick={() => {
+                    leaveGuide()
+                    patch({ tab: tab.id })
+                  }}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            <a className="tab guide-link" href="#how-to" aria-current={howTo ? 'page' : undefined}>
+              How to use
+            </a>
           </div>
         </div>
         <div className="flag-stripe" aria-hidden="true" />
       </header>
 
+      {howTo ? (
+        <div className="page guide-page">
+          <HowToView onBack={leaveGuide} />
+          <footer className="footer">
+            <p>Runs in the browser. A shared link keeps the inputs in the address bar.</p>
+            <p>Made in Mzansi.</p>
+          </footer>
+        </div>
+      ) : (
+      <>
       <section className="hero" aria-label="Lot sizing">
         <div className="stars" aria-hidden="true" />
         <JohannesburgSkyline />
         <div className="hero-inner">
           <p className="eyebrow">University of Pretoria · Industrial Engineering</p>
-          <h1>Lot sizing</h1>
+          <div className="title-row">
+            <h1>Lot sizing</h1>
+            <a className="help-mark" href="#how-to" aria-label="How to use">
+              ?
+            </a>
+          </div>
           <p className="lede">
-            BLK 321 models for order quantity, finite production, planned backorders and safety stock. Move an input.
-            The lot size, the annual cost and the inventory picture move with it.
+            Work out how much to order, when to reorder and how much safety stock to hold, so you never run out of what
+            matters, from shop stock to water-treatment chemicals. Change any input and the order size, yearly cost and
+            stock levels update instantly.
+          </p>
+          <p className="how-prompt">
+            <a href="#how-to">New here? Read how to use</a>
           </p>
           <div className="header-eq">
             <Tex expr={String.raw`Q^{*}=\sqrt{2KD/h}`} display />
@@ -160,11 +231,12 @@ export function App() {
         </main>
 
         <footer className="footer">
-          <p>Built for fun around UP BLK 321 lot-sizing; not official course material.</p>
           <p>Runs in the browser. A shared link keeps the inputs in the address bar.</p>
           <p>Made in Mzansi.</p>
         </footer>
       </div>
+      </>
+      )}
     </>
   )
 }

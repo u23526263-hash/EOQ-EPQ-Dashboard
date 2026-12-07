@@ -8,7 +8,7 @@ import { Banner, ChartCard, Kpi, KpiGrid, Worked, Workspace } from '../component
 import { formatMoney, formatNum } from '../math/format'
 import { normsInv } from '../math/normal'
 import { safetyStock } from '../math/safety'
-import type { ModelState } from '../state/defaults'
+import { isChlorineExample, type ModelState } from '../state/defaults'
 import { leadUnitPatch } from '../state/lead'
 import { COLOR } from '../theme'
 
@@ -63,8 +63,13 @@ export function SafetyView({ state, patch }: { state: ModelState; patch: (partia
   return (
     <>
       <ModelIntro title="Safety stock and reorder point">
-        The lot size is still the basic EOQ. Safety stock is the buffer under that cycle, and the reorder point is where the next order is placed.
+        The order size is still the basic lot. Safety stock is the spare you keep under that cycle. The reorder point is the stock level at which to place the next order, so you don't run dry while waiting for delivery.
       </ModelIntro>
+      {isChlorineExample(state) && (
+        <p className="example-note">
+          Illustrative example figures, not real municipal data. About 100 kg of chlorine a day, entered as 36,500 kg a year, a two-week delivery, and a 99.5% service level.
+        </p>
+      )}
       <Workspace
         kpis={
           <KpiGrid>
@@ -114,7 +119,7 @@ export function SafetyView({ state, patch }: { state: ModelState; patch: (partia
               max={40}
               step={0.1}
               onChange={(sigmaL) => patch({ sigmaL })}
-              hint="Enter σ_L in the same demand-per-time-unit as σ_D. The sheet combines them before multiplying by √L."
+              hint="How much demand can swing because the delivery date itself is uncertain. Use the same time unit as demand variation. The two swings are combined, then scaled by the square root of the wait."
             />
             <BasisFields state={state} patch={patch} />
             <FormulaPanel

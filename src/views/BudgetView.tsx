@@ -58,7 +58,7 @@ export function BudgetView({ state, patch }: { state: ModelState; patch: (partia
   return (
     <>
       <ModelIntro title="Multi-item EOQ under a budget">
-        One ordering cost K, a carrying rate i, and a budget B on the value of average inventory. The Lagrange multiplier λ tightens every lot until the stock fits.
+        One cost to place an order, a yearly rate for holding stock, and a limit on what that stock may be worth. The tool shrinks every lot until the stock fits the budget.
       </ModelIntro>
       <Workspace
         kpis={
@@ -77,7 +77,7 @@ export function BudgetView({ state, patch }: { state: ModelState; patch: (partia
           <>
             {result.message && <Banner>{result.message}</Banner>}
             <p className="basis-note">
-              Average inventory value is Σ (Q<sub>j</sub>/2) c<sub>j</sub>, and it has to stay within B. K is the same ordering cost as on the other tabs.
+              The stock you usually hold is worth half of each order times its unit cost, added up. That value has to stay inside the budget. The ordering cost is the same as on the other tabs.
             </p>
             <NumberField
               id="field-K"
@@ -89,7 +89,7 @@ export function BudgetView({ state, patch }: { state: ModelState; patch: (partia
               max={160}
               step={1}
               onChange={(K) => patch({ K })}
-              hint="Shared with the other models. While the budget binds, K changes λ and the cost, and the quantities stay put."
+              hint="Cost each time you place an order: delivery, admin. Shared with the other tabs. While the budget is tight, this changes the extra charge and the yearly cost. The order sizes stay put."
             />
             <NumberField
               id="field-i"
@@ -101,7 +101,7 @@ export function BudgetView({ state, patch }: { state: ModelState; patch: (partia
               max={0.5}
               step={0.01}
               onChange={(i) => patch({ i })}
-              hint={`${formatNum(state.i * 100, 1)}% of unit cost per year. Holding cost of item j is i · c_j.`}
+              hint={`${formatNum(state.i * 100, 1)}% of the item's price, per year, just to hold it. Holding cost of item j is that rate times its unit cost.`}
             />
             <NumberField
               id="field-B"

@@ -52,7 +52,7 @@ export function BackorderView({ state, patch }: { state: ModelState; patch: (par
   return (
     <>
       <ModelIntro title="EOQ with backorders">
-        Shortages are planned and filled later. The model chooses both the lot Q* and the deepest backorder b*.
+        You plan to run short for a while and fill those orders later. The tool chooses both the lot size and how deep that shortage should go.
       </ModelIntro>
       <Workspace
         kpis={

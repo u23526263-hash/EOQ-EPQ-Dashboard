@@ -75,7 +75,48 @@ export function cloneState(state: ModelState = DEFAULT_STATE): ModelState {
   return { ...state, items: state.items.map((item) => ({ ...item })) }
 }
 
+/** Illustrative municipal chlorine case. Not real plant data. Demand is 100 kg/day, stored as a yearly total. */
+export const CHLORINE_EXAMPLE: Partial<ModelState> = {
+  tab: 'safety',
+  D: 36500,
+  K: 2500,
+  h: 8,
+  P: 200000,
+  s: 20,
+  L: 2,
+  LUnit: 'weeks',
+  daysPerYear: 365,
+  service: 0.995,
+  sigmaD: 35,
+  sigmaL: 12,
+  currency: 'R',
+  useOptimalB: true,
+}
+
+export function isChlorineExample(state: ModelState): boolean {
+  return (
+    state.tab === 'safety' &&
+    state.D === CHLORINE_EXAMPLE.D &&
+    state.K === CHLORINE_EXAMPLE.K &&
+    state.h === CHLORINE_EXAMPLE.h &&
+    state.L === CHLORINE_EXAMPLE.L &&
+    state.LUnit === CHLORINE_EXAMPLE.LUnit &&
+    state.daysPerYear === CHLORINE_EXAMPLE.daysPerYear &&
+    state.service === CHLORINE_EXAMPLE.service &&
+    state.sigmaD === CHLORINE_EXAMPLE.sigmaD &&
+    state.sigmaL === CHLORINE_EXAMPLE.sigmaL &&
+    state.currency === CHLORINE_EXAMPLE.currency
+  )
+}
+
 export const PRESETS: { id: string; label: string; detail: string; patch: Partial<ModelState> }[] = [
+  {
+    id: 'chlorine',
+    label: 'Water treatment: chlorine',
+    detail:
+      'Illustrative example, not real municipal data. About 100 kg of chlorine a day, a two-week delivery, and a 99.5% service level.',
+    patch: { ...CHLORINE_EXAMPLE },
+  },
   {
     id: 'round',
     label: 'Q* = 200',

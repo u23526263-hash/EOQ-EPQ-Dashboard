@@ -1,10 +1,10 @@
 # EOQ-EPQ-Dashboard
 
-A dashboard for retailers and manufacturers to calculate their Economic Order/Production Quantity. Enter demand, ordering, holding and production costs to get the optimal order size, total cost and reorder point, with backorder and safety stock options, interactive cost and inventory charts, and shareable scenarios.
+A free inventory planner for shops, factories and public organisations, made by University of Pretoria Industrial Engineering. Work out how much to order, when to reorder and how much safety stock to hold, so you never run out of what matters, from shop stock to water-treatment chemicals.
 
-The models are the lot-sizing models in University of Pretoria Industrial Engineering, module BLK 321 (Operations Management). It is a static site: the maths runs in the browser, and a link can carry a whole scenario in the query string.
+It is a static site: the maths runs in the browser, and a link can carry a whole scenario in the query string. Open `#how-to` for a plain-language guide. Try this includes an illustrative chlorine example for a water-treatment works. Those figures are not real municipal data.
 
-Built for fun around UP BLK 321 lot-sizing; not official course material.
+Made in Mzansi.
 
 Purchase cost \(pD\) is left out. It does not depend on the order quantity, so it does not change \(Q^*\).
 
@@ -151,4 +151,4 @@ Import the repository and accept the Vite preset. Build command: `npm run build`
 
 ## Tests
 
-`npm test` runs Vitest against the closed forms. The round EOQ case, the EPQ and backorder factors, the normal quantiles on the formula sheet, \(L \bmod t^*\), safety stock, and the Lagrange budget (including \(\lambda = 3.8\), \(Q = 50\) and \(Q = 20\)) are checked against hand calculation.
+`npm test` runs Vitest against the closed forms. The round EOQ case, the EPQ and backorder factors, the normal quantiles, \(L \bmod t^*\), safety stock, and the Lagrange budget (including \(\lambda = 3.8\), \(Q = 50\) and \(Q = 20\)) are checked against hand calculation.

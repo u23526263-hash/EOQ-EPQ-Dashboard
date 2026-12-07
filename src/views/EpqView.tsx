@@ -35,7 +35,7 @@ export function EpqView({ state, patch }: { state: ModelState; patch: (partial: 
   return (
     <>
       <ModelIntro title="EOQ with finite capacity">
-        The lot is produced at rate P while demand continues at D, so inventory builds at P − D. This is the economic production quantity.
+        You make the lot while people keep using it, so stock builds only at the gap between making and using. The order size is the economic production quantity.
       </ModelIntro>
       <Workspace
         kpis={

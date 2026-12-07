@@ -57,7 +57,7 @@ export function CompareView({ state, patch }: { state: ModelState; patch: (parti
   return (
     <>
       <ModelIntro title="Compare the three cost curves">
-        Same D, K, h, P and s. Each curve is that model’s annual cost, and each dot is its Q*.
+        Same demand and costs. Each curve is that choice's yearly cost, and each dot is its best order size.
       </ModelIntro>
       <Workspace
         kpis={
