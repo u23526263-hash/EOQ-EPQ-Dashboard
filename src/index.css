@@ -619,7 +619,7 @@ input[type='range']::-moz-range-thumb {
   display: flex;
   align-items: center;
 }
-.formula { overflow-x: auto; padding-bottom: 4px; }
+.formula { overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; }
 .formula-body figure { margin: 16px 0 20px; }
 .assumptions { margin: 10px 0 0; padding-left: 1.1rem; color: #e8e8e8; }
 .assumptions li { margin: 8px 0; }
