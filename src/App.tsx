@@ -1,4 +1,4 @@
-import { useEffect, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { JohannesburgSkyline, SouthAfricanFlag } from './components/Marks'
 import { Tex } from './components/Tex'
 import { BackorderView } from './views/BackorderView'
@@ -9,6 +9,7 @@ import { EpqView } from './views/EpqView'
 import { HowToView } from './views/HowToView'
 import { SafetyView } from './views/SafetyView'
 import { cloneState, createItem, DEFAULT_STATE, PRESETS, TABS, type ModelState, type TabId } from './state/defaults'
+import { createUrlWriter, type UrlWriter } from './state/history'
 import { parseState, serializeState } from './state/url'
 
 const TITLES: Record<TabId, string> = {
@@ -26,10 +27,26 @@ function onGuideHash(): boolean {
   return window.location.hash === HOW_TO
 }
 
+function locationUrl(): string {
+  return `${window.location.pathname}${window.location.search}${window.location.hash}`
+}
+
+function shareUrl(state: ModelState): string {
+  return `${window.location.pathname}?${serializeState(state)}${window.location.hash}`
+}
+
 export function App() {
   const [state, setState] = useState<ModelState>(() => parseState(window.location.search))
   const [copied, setCopied] = useState(false)
   const [howTo, setHowTo] = useState(onGuideHash)
+  const stateRef = useRef(state)
+  stateRef.current = state
+  const urlWriter = useRef<UrlWriter | null>(null)
+  if (urlWriter.current == null) {
+    urlWriter.current = createUrlWriter((next) => {
+      if (locationUrl() !== next) window.history.replaceState(null, '', next)
+    })
+  }
 
   useEffect(() => {
     function sync() {
@@ -44,14 +61,19 @@ export function App() {
   }, [])
 
   useEffect(() => {
-    const query = serializeState(state)
-    const hash = window.location.hash
-    const next = `${window.location.pathname}?${query}${hash}`
-    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`
-    if (current !== next) {
-      window.history.replaceState(null, '', next)
-    }
+    const writer = urlWriter.current
+    if (!writer) return
+    writer.schedule(() => shareUrl(stateRef.current))
   }, [state])
+
+  useEffect(() => {
+    const flush = () => urlWriter.current?.flush()
+    window.addEventListener('pagehide', flush)
+    return () => {
+      window.removeEventListener('pagehide', flush)
+      flush()
+    }
+  }, [])
 
   useEffect(() => {
     document.title = howTo ? 'How to use · Lot sizing' : `${TITLES[state.tab]} · Lot sizing`
@@ -96,6 +118,7 @@ export function App() {
   }
 
   async function copyLink() {
+    urlWriter.current?.flush()
     const url = window.location.href
     try {
       await navigator.clipboard.writeText(url)
